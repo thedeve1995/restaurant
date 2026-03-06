@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kasir — Warung Barokah</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+    :root {
+      --bg: #0a0f1e;
+      --surface: #111827;
+      --surface2: #1f2937;
+      --accent: #6366f1;
+      --accent2: #818cf8;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --radius: 14px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #111827 0%, #1e1b4b 100%);
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(99,102,241,0.25);
+      box-shadow: 0 4px 30px rgba(0,0,0,0.5);
+    }
+
+    .header-left h1 { font-size: 22px; font-weight: 800; }
+    .header-left h1 span { background: linear-gradient(90deg, #6366f1, #818cf8); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    .header-left p { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+
+    .refresh-btn {
+      background: rgba(99,102,241,0.15);
+      border: 1px solid rgba(99,102,241,0.4);
+      color: var(--accent2);
+      border-radius: 10px;
+      padding: 8px 16px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      transition: all 0.2s;
+    }
+
+    .refresh-btn:hover { background: rgba(99,102,241,0.3); }
+
+    /* STATS */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      padding: 20px 20px 0;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 16px;
+      text-align: center;
+      border: 1px solid var(--surface2);
+    }
+
+    .stat-value { font-size: 28px; font-weight: 800; }
+    .stat-label { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+    /* ORDERS */
+    .orders-container { padding: 20px; }
+    .section-label { font-size: 13px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 14px; }
+
+    .order-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+      border-left: 4px solid var(--warning);
+      transition: all 0.2s;
+      animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .order-card[data-status="dimasak"] { border-left-color: var(--accent); }
+    .order-card[data-status="selesai_masak"] { border-left-color: var(--success); }
+    .order-card[data-status="dibayar"] { border-left-color: var(--text-muted); opacity: 0.65; }
+
+    .order-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .order-id { font-size: 12px; color: var(--text-muted); }
+    .order-table { font-size: 20px; font-weight: 800; }
+
+    .status-badge {
+      padding: 5px 12px;
+      border-radius: 100px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .order-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .order-item-chip {
+      background: var(--surface2);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    .order-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--surface2);
+    }
+
+    .order-total { font-size: 18px; font-weight: 800; color: var(--accent2); }
+    .order-time { font-size: 12px; color: var(--text-muted); }
+
+    .order-notes { font-size: 12px; color: var(--text-muted); margin-bottom: 8px; font-style: italic; }
+
+    .action-row { display: flex; gap: 8px; margin-top: 12px; }
+
+    .btn-pay {
+      flex: 1;
+      padding: 10px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, var(--success), #059669);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .btn-pay:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .btn-print {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(99,102,241,0.5);
+      background: rgba(99,102,241,0.1);
+      color: var(--accent2);
+      font-size: 13px;
+      font-weight: 700;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-print:hover { background: rgba(99,102,241,0.25); }
+
+    .btn-del {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: none;
+      background: rgba(239,68,68,0.15);
+      color: var(--danger);
+      font-size: 13px;
+      font-weight: 700;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-muted);
+    }
+
+    .empty-state .icon { font-size: 60px; margin-bottom: 12px; }
+    .empty-state p { font-size: 16px; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="header-left">
+      <h1>💳 Web <span>Kasir</span></h1>
+      <p>Warung Barokah — Manajemen Pembayaran</p>
+    </div>
+    <button class="refresh-btn" onclick="loadOrders()">🔄 Refresh</button>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-value" id="statMenunggu" style="color:#f59e0b">0</div>
+      <div class="stat-label">Menunggu</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="statSelesai" style="color:#10b981">0</div>
+      <div class="stat-label">Siap Saji</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="statBayar" style="color:#6366f1">0</div>
+      <div class="stat-label">Dibayar Hari Ini</div>
+    </div>
+  </div>
+
+  <div class="orders-container">
+    <p class="section-label">Pesanan Aktif</p>
+    <div id="ordersList"></div>
+  </div>
+
+  <script src="../shared.js"></script>
+  <script>
+    function loadOrders() {
+      const orders = getOrders();
+      const active = orders.filter(o => o.status !== STATUS.DIBAYAR);
+      const paid = orders.filter(o => o.status === STATUS.DIBAYAR);
+      const siap = orders.filter(o => o.status === STATUS.SELESAI_MASAK);
+      const menunggu = orders.filter(o => o.status === STATUS.MENUNGGU || o.status === STATUS.DIMASAK);
+
+      document.getElementById('statMenunggu').textContent = menunggu.length;
+      document.getElementById('statSelesai').textContent = siap.length;
+      document.getElementById('statBayar').textContent = paid.length;
+
+      if (active.length === 0) {
+        document.getElementById('ordersList').innerHTML = `
+          <div class="empty-state">
+            <div class="icon">📭</div>
+            <p>Belum ada pesanan aktif</p>
+          </div>`;
+        return;
+      }
+
+      // Urutkan: selesai_masak dulu, lalu menunggu, terakhir dimasak
+      const sorted = [...active].sort((a, b) => {
+        const order = { selesai_masak: 0, menunggu: 1, dimasak: 2 };
+        return (order[a.status] ?? 9) - (order[b.status] ?? 9);
+      });
+
+      const html = sorted.map(order => {
+        const sl = STATUS_LABEL[order.status] || {};
+        const canPay = order.status === STATUS.SELESAI_MASAK;
+        return `
+          <div class="order-card" data-status="${order.status}">
+            <div class="order-header">
+              <div>
+                <div class="order-id">${order.id}</div>
+                <div class="order-table">🪑 Meja ${order.meja}</div>
+              </div>
+              <span class="status-badge" style="background:${sl.color}22;color:${sl.color}">${sl.label || order.status}</span>
+            </div>
+            ${order.catatan ? `<div class="order-notes">📝 ${order.catatan}</div>` : ''}
+            <div class="order-items">
+              ${order.items.map(i => `<div class="order-item-chip">${i.emoji} ${i.nama} ×${i.qty}</div>`).join('')}
+            </div>
+            <div class="order-meta">
+              <div class="order-total">${formatRupiah(order.total)}</div>
+              <div class="order-time">⏰ ${formatTime(order.timestamp)}</div>
+            </div>
+            <div class="action-row">
+              <button class="btn-pay" onclick="payOrder('${order.id}')" ${!canPay ? 'disabled' : ''}>
+                ${canPay ? '✅ Konfirmasi Bayar' : '⏳ Menunggu Dapur...'}
+              </button>
+              <button class="btn-print" onclick="printNota('${order.id}')">🖨️ Cetak</button>
+              <button class="btn-del" onclick="removeOrder('${order.id}')">🗑</button>
+            </div>
+          </div>`;
+      }).join('');
+
+      document.getElementById('ordersList').innerHTML = html;
+    }
+
+    function payOrder(id) {
+      updateOrderStatus(id, STATUS.DIBAYAR);
+      loadOrders();
+    }
+
+    function removeOrder(id) {
+      if (confirm('Hapus pesanan ini?')) {
+        deleteOrder(id);
+        loadOrders();
+      }
+    }
+
+    function printNota(id) {
+      const orders = getOrders();
+      const order = orders.find(o => o.id === id);
+      if (!order) return;
+
+      const itemsHtml = order.items.map(i => `
+        <div class="row">
+          <span>${i.nama} x${i.qty}</span>
+          <span>${formatRupiah(i.harga * i.qty)}</span>
+        </div>
+      `).join('');
+
+      const printWindow = window.open('', '_blank', 'width=400,height=600');
+      printWindow.document.write(`
+        <html>
+          <head>
+            <title>Nota #${order.id}</title>
+            <style>
+              body { font-family: 'Courier New', Courier, monospace; color: #000; padding: 20px; margin: 0; }
+              .center { text-align: center; }
+              .divider { border-bottom: 1px dashed #000; margin: 15px 0; }
+              .bold { font-weight: bold; }
+              .row { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 14px; }
+              .action-buttons { text-align: center; margin-top: 20px; padding-top: 20px; border-top: 1px dashed #ccc; }
+              .btn { padding: 8px 16px; font-family: sans-serif; font-size: 14px; cursor: pointer; border: 1px solid #ccc; background: #f9f9f9; border-radius: 4px; margin: 0 5px; }
+              .btn-primary { background: #6366f1; color: white; border-color: #4f46e5; font-weight: bold; }
+              @media print {
+                .no-print { display: none !important; }
+              }
+            </style>
+          </head>
+          <body>
+            <div class="center bold" style="font-size:18px;">WARUNG BAROKAH</div>
+            <div class="center" style="font-size:12px; margin-bottom:15px;">Jl. Raya Kuliner No.123</div>
+            
+            <div class="row"><span>Waktu:</span> <span>${formatDate(order.timestamp)} ${formatTime(order.timestamp)}</span></div>
+            <div class="row"><span>ID:</span> <span>${order.id}</span></div>
+            <div class="row"><span>Meja:</span> <span>${order.meja}</span></div>
+            
+            <div class="divider"></div>
+            ${itemsHtml}
+            <div class="divider"></div>
+            
+            <div class="row bold" style="font-size:16px;">
+              <span>TOTAL</span>
+              <span>${formatRupiah(order.total)}</span>
+            </div>
+            
+            <div class="divider"></div>
+            <div class="center" style="font-size:12px; margin-top:20px;">Terima Kasih Atas Kunjungan Anda</div>
+            
+            <div class="action-buttons no-print">
+              <button class="btn btn-primary" onclick="window.print()">🖨️ Cetak Nota</button>
+              <button class="btn" onclick="window.close()">Tutup</button>
+            </div>
+          </body>
+        </html>
+      `);
+      printWindow.document.close();
+    }
+
+    // Auto refresh tiap 4 detik
+    loadOrders();
+    setInterval(loadOrders, 4000);
+  </script>
+</body>
+</html>

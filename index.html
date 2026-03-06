@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Warung Barokah — Restaurant System</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #09090f;
+      color: #f1f1f5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+
+    .bg-blob {
+      position: fixed;
+      top: -200px; left: -200px;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(249,115,22,0.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .bg-blob2 {
+      position: fixed;
+      bottom: -150px; right: -150px;
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(99,102,241,0.07) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 50px;
+    }
+
+    .logo { font-size: 64px; display: block; margin-bottom: 16px; }
+
+    h1 {
+      font-size: 36px;
+      font-weight: 900;
+      background: linear-gradient(135deg, #f97316, #fb923c, #fbbf24);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -1px;
+    }
+
+    .tagline { color: #9090ab; margin-top: 8px; font-size: 16px; }
+
+    /* PORTAL CARDS */
+    .portals {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      width: 100%;
+      max-width: 500px;
+    }
+
+    .portal-card {
+      background: #13131f;
+      border: 1.5px solid #1e1e30;
+      border-radius: 20px;
+      padding: 24px 20px;
+      text-align: center;
+      text-decoration: none;
+      color: inherit;
+      transition: all 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .portal-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--glow);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .portal-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--clr);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.5), 0 0 0 1px var(--clr);
+    }
+
+    .portal-card:hover::before { opacity: 1; }
+
+    .portal-icon { font-size: 42px; display: block; margin-bottom: 12px; }
+    .portal-name { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+    .portal-desc { font-size: 12px; color: #9090ab; line-height: 1.4; }
+    .portal-arrow { font-size: 18px; margin-top: 14px; display: block; color: var(--clr); opacity: 0.8; }
+
+    /* QR SIMULATION */
+    .qr-section {
+      margin-top: 40px;
+      width: 100%;
+      max-width: 500px;
+      background: #13131f;
+      border: 1.5px solid #1e1e30;
+      border-radius: 20px;
+      padding: 24px;
+    }
+
+    .qr-title { font-size: 14px; font-weight: 700; color: #9090ab; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px; }
+
+    .qr-links { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .qr-link {
+      background: #1e1e30;
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      text-decoration: none;
+      color: #f1f1f5;
+      transition: all 0.2s;
+      border: 1.5px solid transparent;
+    }
+
+    .qr-link:hover {
+      border-color: #f97316;
+      background: rgba(249,115,22,0.08);
+    }
+
+    .qr-link .meja-num { font-size: 20px; font-weight: 800; color: #f97316; }
+    .qr-link .meja-label { font-size: 11px; color: #9090ab; margin-top: 2px; }
+
+    .footer {
+      margin-top: 40px;
+      font-size: 12px;
+      color: #5a5a7a;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-blob"></div>
+  <div class="bg-blob2"></div>
+
+  <div class="hero">
+    <span class="logo">🍽️</span>
+    <h1>WARUNG BAROKAH</h1>
+    <p class="tagline">Restaurant Management System — MVP v1.0</p>
+  </div>
+
+  <!-- PORTAL CARDS -->
+  <div class="portals">
+    <a href="customer/index.html?meja=1" class="portal-card" style="--clr:#f97316;--glow:radial-gradient(circle at 50% 100%,rgba(249,115,22,0.08),transparent 60%)">
+      <span class="portal-icon">📱</span>
+      <div class="portal-name">Pemesanan</div>
+      <div class="portal-desc">Halaman menu untuk pengunjung</div>
+      <span class="portal-arrow">→</span>
+    </a>
+    <a href="cashier/index.html" class="portal-card" style="--clr:#6366f1;--glow:radial-gradient(circle at 50% 100%,rgba(99,102,241,0.08),transparent 60%)">
+      <span class="portal-icon">💳</span>
+      <div class="portal-name">Kasir</div>
+      <div class="portal-desc">Kelola & konfirmasi pembayaran</div>
+      <span class="portal-arrow">→</span>
+    </a>
+    <a href="kitchen/index.html" class="portal-card" style="--clr:#f59e0b;--glow:radial-gradient(circle at 50% 100%,rgba(245,158,11,0.08),transparent 60%)">
+      <span class="portal-icon">🍳</span>
+      <div class="portal-name">Dapur</div>
+      <div class="portal-desc">Antrian & status masak</div>
+      <span class="portal-arrow">→</span>
+    </a>
+    <a href="report/index.html" class="portal-card" style="--clr:#a855f7;--glow:radial-gradient(circle at 50% 100%,rgba(168,85,247,0.08),transparent 60%)">
+      <span class="portal-icon">📊</span>
+      <div class="portal-name">Laporan</div>
+      <div class="portal-desc">Ringkasan penjualan & transaksi</div>
+      <span class="portal-arrow">→</span>
+    </a>
+  </div>
+
+  <!-- SIMULASI QR / LINK MEJA -->
+  <div class="qr-section">
+    <div class="qr-title">🪑 Simulasi QR Code per Meja</div>
+    <div class="qr-links">
+      <a href="customer/index.html?meja=1" class="qr-link">
+        <div class="meja-num">1</div>
+        <div class="meja-label">Scan Meja 1</div>
+      </a>
+      <a href="customer/index.html?meja=2" class="qr-link">
+        <div class="meja-num">2</div>
+        <div class="meja-label">Scan Meja 2</div>
+      </a>
+      <a href="customer/index.html?meja=3" class="qr-link">
+        <div class="meja-num">3</div>
+        <div class="meja-label">Scan Meja 3</div>
+      </a>
+      <a href="customer/index.html?meja=4" class="qr-link">
+        <div class="meja-num">4</div>
+        <div class="meja-label">Scan Meja 4</div>
+      </a>
+    </div>
+  </div>
+
+  <div class="footer">
+    Semua data tersimpan di localStorage browser — MVP Demo
+  </div>
+</body>
+</html>

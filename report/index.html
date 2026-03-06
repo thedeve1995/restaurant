@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laporan — Warung Barokah</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+    :root {
+      --bg: #09090f;
+      --surface: #13131f;
+      --surface2: #1e1e30;
+      --accent: #a855f7;
+      --accent2: #c084fc;
+      --green: #10b981;
+      --text: #f1f1f5;
+      --text-muted: #9090ab;
+      --radius: 14px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 40px;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #13131f, #1a0a2e);
+      padding: 24px;
+      border-bottom: 1px solid rgba(168,85,247,0.2);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .header h1 { font-size: 22px; font-weight: 800; }
+    .header h1 span { background: linear-gradient(90deg, #a855f7, #c084fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .header p { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+
+    .header-actions { display: flex; gap: 10px; }
+
+    .btn-outline {
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-refresh {
+      background: rgba(168,85,247,0.1);
+      border: 1px solid rgba(168,85,247,0.35);
+      color: var(--accent2);
+    }
+
+    .btn-reset {
+      background: rgba(239,68,68,0.1);
+      border: 1px solid rgba(239,68,68,0.3);
+      color: #f87171;
+    }
+
+    /* KPI CARDS */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      padding: 20px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 20px;
+      border: 1px solid var(--surface2);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::after {
+      content: '';
+      position: absolute;
+      top: 0; right: 0;
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      background: var(--glow, rgba(168,85,247,0.08));
+      transform: translate(20px, -20px);
+    }
+
+    .kpi-icon { font-size: 28px; margin-bottom: 12px; }
+    .kpi-value { font-size: 26px; font-weight: 800; }
+    .kpi-label { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+    /* CHART BAR */
+    .chart-section {
+      padding: 0 20px 20px;
+    }
+
+    .section-label {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .menu-chart { display: flex; flex-direction: column; gap: 10px; }
+
+    .chart-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .chart-label { font-size: 13px; min-width: 160px; }
+    .chart-bar-wrap { flex: 1; background: var(--surface2); border-radius: 100px; height: 8px; overflow: hidden; }
+    .chart-bar { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 100px; transition: width 0.6s ease; }
+    .chart-count { font-size: 12px; color: var(--text-muted); min-width: 24px; text-align: right; }
+
+    /* TABLE */
+    .table-section { padding: 0 20px; }
+
+    .table-wrap {
+      background: var(--surface);
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--surface2);
+    }
+
+    table { width: 100%; border-collapse: collapse; }
+
+    thead th {
+      background: var(--surface2);
+      padding: 12px 16px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      text-align: left;
+    }
+
+    tbody tr { border-bottom: 1px solid var(--surface2); transition: background 0.15s; }
+    tbody tr:hover { background: var(--surface2); }
+    tbody tr:last-child { border-bottom: none; }
+
+    td { padding: 12px 16px; font-size: 13px; }
+
+    .badge-paid {
+      background: rgba(16,185,129,0.15);
+      color: var(--green);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-muted);
+    }
+
+    .empty-state .icon { font-size: 56px; margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div>
+      <h1>📊 Web <span>Laporan</span></h1>
+      <p id="dateLabel">—</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-outline btn-refresh" onclick="loadReport()">🔄 Refresh</button>
+      <button class="btn-outline btn-reset" onclick="resetData()">🗑 Reset Data</button>
+    </div>
+  </div>
+
+  <!-- KPI -->
+  <div class="kpi-grid">
+    <div class="kpi-card" style="--glow:rgba(168,85,247,0.12)">
+      <div class="kpi-icon">📋</div>
+      <div class="kpi-value" id="kpiTotal">0</div>
+      <div class="kpi-label">Total Pesanan</div>
+    </div>
+    <div class="kpi-card" style="--glow:rgba(16,185,129,0.12)">
+      <div class="kpi-icon">✅</div>
+      <div class="kpi-value" id="kpiSelesai" style="color:var(--green)">0</div>
+      <div class="kpi-label">Pesanan Selesai</div>
+    </div>
+    <div class="kpi-card" style="--glow:rgba(168,85,247,0.15); grid-column: 1 / -1;">
+      <div class="kpi-icon">💰</div>
+      <div class="kpi-value" id="kpiPendapatan" style="color:var(--accent2)">Rp 0</div>
+      <div class="kpi-label">Total Pendapatan (Pesanan Selesai)</div>
+    </div>
+  </div>
+
+  <!-- CHART MENU TERLARIS -->
+  <div class="chart-section">
+    <p class="section-label">🏆 Menu Terlaris</p>
+    <div class="menu-chart" id="menuChart">
+      <p style="color:var(--text-muted);font-size:13px">Belum ada data</p>
+    </div>
+  </div>
+
+  <!-- TABLE TRANSAKSI -->
+  <div class="table-section">
+    <p class="section-label" style="margin: 20px 0 14px">📜 Riwayat Transaksi</p>
+    <div class="table-wrap">
+      <div id="transactionTable"></div>
+    </div>
+  </div>
+
+  <script src="../shared.js"></script>
+  <script>
+    document.getElementById('dateLabel').textContent = formatDate(new Date().toISOString());
+
+    function loadReport() {
+      const report = getSalesReport();
+      document.getElementById('kpiTotal').textContent = report.totalPesanan;
+      document.getElementById('kpiSelesai').textContent = report.totalSelesai;
+      document.getElementById('kpiPendapatan').textContent = formatRupiah(report.totalPendapatan);
+
+      buildMenuChart(report.orders);
+      buildTransactionTable(report.orders);
+    }
+
+    function buildMenuChart(orders) {
+      const itemCount = {};
+      orders.forEach(o => {
+        o.items.forEach(i => {
+          if (!itemCount[i.nama]) itemCount[i.nama] = { count: 0, emoji: i.emoji };
+          itemCount[i.nama].count += i.qty;
+        });
+      });
+
+      const sorted = Object.entries(itemCount).sort((a, b) => b[1].count - a[1].count).slice(0, 6);
+
+      if (sorted.length === 0) {
+        document.getElementById('menuChart').innerHTML = '<p style="color:var(--text-muted);font-size:13px">Belum ada data</p>';
+        return;
+      }
+
+      const maxCount = sorted[0][1].count;
+      const html = sorted.map(([name, data]) => `
+        <div class="chart-row">
+          <span class="chart-label">${data.emoji} ${name}</span>
+          <div class="chart-bar-wrap">
+            <div class="chart-bar" style="width:${(data.count/maxCount*100).toFixed(0)}%"></div>
+          </div>
+          <span class="chart-count">${data.count}x</span>
+        </div>
+      `).join('');
+
+      document.getElementById('menuChart').innerHTML = html;
+    }
+
+    function buildTransactionTable(orders) {
+      const paid = orders.filter(o => o.status === STATUS.DIBAYAR);
+
+      if (paid.length === 0) {
+        document.getElementById('transactionTable').innerHTML = `<div class="empty-state"><div class="icon">🧾</div><p>Belum ada transaksi selesai</p></div>`;
+        return;
+      }
+
+      const reversed = [...paid].reverse();
+      const html = `
+        <table>
+          <thead>
+            <tr>
+              <th>ID Pesanan</th>
+              <th>Meja</th>
+              <th>Item</th>
+              <th>Total</th>
+              <th>Waktu</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${reversed.map(o => `
+              <tr>
+                <td style="font-size:11px;color:var(--text-muted)">${o.id}</td>
+                <td><strong>Meja ${o.meja}</strong></td>
+                <td>${o.items.map(i => `${i.emoji}×${i.qty}`).join(', ')}</td>
+                <td style="font-weight:700;color:var(--accent2)">${formatRupiah(o.total)}</td>
+                <td>${formatTime(o.timestamp)}</td>
+                <td><span class="badge-paid">Dibayar</span></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>`;
+
+      document.getElementById('transactionTable').innerHTML = html;
+    }
+
+    function resetData() {
+      if (confirm('⚠️ Reset semua data pesanan? Tindakan ini tidak dapat dibatalkan!')) {
+        clearAllOrders();
+        loadReport();
+        alert('✅ Data berhasil direset.');
+      }
+    }
+
+    loadReport();
+    setInterval(loadReport, 10000);
+  </script>
+</body>
+</html>

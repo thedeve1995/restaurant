@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dapur — Warung Barokah</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface2: #21262d;
+      --accent: #f97316;
+      --green: #10b981;
+      --blue: #3b82f6;
+      --text: #e6edf3;
+      --text-muted: #7d8590;
+      --radius: 14px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #161b22, #1a2332);
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(249,115,22,0.2);
+    }
+
+    .header h1 { font-size: 22px; font-weight: 800; }
+    .header h1 span { background: linear-gradient(90deg, #f97316, #fb923c); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .header p { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+
+    .header-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+    }
+
+    .live-dot {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 8px; height: 8px;
+      background: var(--green);
+      border-radius: 50%;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.3); }
+    }
+
+    .queue-count { font-size: 12px; color: var(--text-muted); }
+
+    /* COLUMNS */
+    .board {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      padding: 20px;
+    }
+
+    .col-header {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 10px 0;
+      margin-bottom: 12px;
+      border-bottom: 2px solid;
+    }
+
+    .col-menunggu .col-header { color: var(--accent); border-color: var(--accent); }
+    .col-dimasak .col-header { color: var(--blue); border-color: var(--blue); }
+
+    .ticket {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+      animation: pop 0.3s ease;
+      border: 1px solid var(--surface2);
+    }
+
+    @keyframes pop {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .ticket-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .ticket-meja { font-size: 22px; font-weight: 800; }
+    .ticket-time { font-size: 11px; color: var(--text-muted); }
+
+    .ticket-items { margin-bottom: 14px; }
+
+    .ticket-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--surface2);
+      font-size: 14px;
+    }
+
+    .ticket-item:last-child { border-bottom: none; }
+
+    .item-qty {
+      background: var(--surface2);
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      min-width: 28px;
+      text-align: center;
+    }
+
+    .ticket-notes {
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--surface2);
+      border-radius: 8px;
+      padding: 6px 10px;
+      margin-bottom: 10px;
+      font-style: italic;
+    }
+
+    .btn-action {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: none;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-cook {
+      background: linear-gradient(135deg, var(--blue), #2563eb);
+      color: #fff;
+    }
+
+    .btn-done {
+      background: linear-gradient(135deg, var(--green), #059669);
+      color: #fff;
+    }
+
+    .btn-action:active { transform: scale(0.97); }
+
+    .empty-col {
+      text-align: center;
+      padding: 30px 0;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .empty-col .eicon { font-size: 36px; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div>
+      <h1>🍳 Web <span>Dapur</span></h1>
+      <p>Warung Barokah — Antrian Masak</p>
+    </div>
+    <div class="header-right">
+      <div class="live-dot"><span class="dot"></span> LIVE</div>
+      <div class="queue-count" id="queueLabel">Memuat...</div>
+    </div>
+  </div>
+
+  <div class="board">
+    <div class="col-menunggu">
+      <div class="col-header">🔥 Antrian Masak</div>
+      <div id="queueMenunggu"></div>
+    </div>
+    <div class="col-dimasak">
+      <div class="col-header">👨‍🍳 Sedang Dimasak</div>
+      <div id="queueDimasak"></div>
+    </div>
+  </div>
+
+  <script src="../shared.js"></script>
+  <script>
+
+    function renderQueue() {
+      const orders = getOrders();
+      const menunggu = orders.filter(o => o.status === STATUS.MENUNGGU);
+      const dimasak = orders.filter(o => o.status === STATUS.DIMASAK);
+
+      document.getElementById('queueLabel').textContent = `${menunggu.length + dimasak.length} pesanan aktif`;
+
+      // -- MENUNGGU --
+      if (menunggu.length === 0) {
+        document.getElementById('queueMenunggu').innerHTML = `<div class="empty-col"><div class="eicon">✨</div>Tidak ada antrian</div>`;
+      } else {
+        document.getElementById('queueMenunggu').innerHTML = menunggu.map(o => buildTicket(o, 'menunggu')).join('');
+      }
+
+      // -- DIMASAK --
+      if (dimasak.length === 0) {
+        document.getElementById('queueDimasak').innerHTML = `<div class="empty-col"><div class="eicon">🍽️</div>Belum ada yang dimasak</div>`;
+      } else {
+        document.getElementById('queueDimasak').innerHTML = dimasak.map(o => buildTicket(o, 'dimasak')).join('');
+      }
+    }
+
+    function buildTicket(order, type) {
+      return `
+        <div class="ticket">
+          <div class="ticket-top">
+            <div class="ticket-meja">Meja ${order.meja}</div>
+            <div class="ticket-time">⏰ ${formatTime(order.timestamp)}</div>
+          </div>
+          <div class="ticket-items">
+            ${order.items.map(i => `
+              <div class="ticket-item">
+                <span class="item-qty">×${i.qty}</span>
+                <span>${i.emoji}</span>
+                <span>${i.nama}</span>
+              </div>
+            `).join('')}
+          </div>
+          ${order.catatan ? `<div class="ticket-notes">📝 ${order.catatan}</div>` : ''}
+          ${type === 'menunggu'
+            ? `<button class="btn-action btn-cook" onclick="startCook('${order.id}')">👨‍🍳 Mulai Masak</button>`
+            : `<button class="btn-action btn-done" onclick="doneCook('${order.id}')">✅ Selesai — Siap Saji!</button>`
+          }
+        </div>`;
+    }
+
+    function startCook(id) {
+      updateOrderStatus(id, STATUS.DIMASAK);
+      renderQueue();
+    }
+
+    function doneCook(id) {
+      updateOrderStatus(id, STATUS.SELESAI_MASAK);
+      renderQueue();
+    }
+
+    // Auto refresh tiap 5 detik
+    renderQueue();
+    setInterval(renderQueue, 5000);
+  </script>
+</body>
+</html>
